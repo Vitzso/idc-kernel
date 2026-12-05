@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDC Kernel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE terse and exact, like a good man page: for Arch players
+   IDEA the site is a shell: type or tap a command, the page answers
+   PICTURE the bench output: segmented block bars, stock red vs IDC teal, the one colourful moment
+   COLOUR graphite ramp, teal only for the prompt and IDC, red only for stock
+   TYPE JetBrains Mono 400/500 everywhere
+   LAYOUT output scrolls up the page, prompt and command shortcuts pinned at the bottom */
+:root{color-scheme:dark;--bg:#0c0e11;--sunk:#090b0d;--ink:#e6e8eb;--soft:#a3aab4;--mute:#6b727d;--rule:rgba(230,232,235,.08);--teal:#4fc1c6;--red:#e8452c;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:56px}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.65 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wrap{width:100%;max-width:960px;margin:0 auto;padding:0 20px}
+
+.top{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;gap:16px;align-items:center;height:48px}
+.top b{font-weight:500;white-space:nowrap}
+.top span{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.top .gh{margin-left:auto;flex:none;color:var(--soft);text-decoration:none;padding:8px 0;transition:color .15s var(--ease)}
+.top .gh:hover{color:var(--teal)}
+
+main{flex:1;padding:32px 0 24px}
+.blk{margin-bottom:32px;scroll-margin-top:64px}
+@media(prefers-reduced-motion:no-preference){.blk{animation:fade .2s var(--ease) both}}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.echo{color:var(--soft);margin-bottom:8px}
+.ps{color:var(--teal);margin-right:12px;user-select:none}
+.mute{color:var(--mute)}.soft{color:var(--soft)}.t{color:var(--teal)}.r{color:var(--red)}
+p{margin:0 0 8px;max-width:76ch}
+h1,h2{font-size:inherit;font-weight:500;margin:0 0 8px}
+h1{font-size:clamp(22px,3.4vw,30px);line-height:1.25;letter-spacing:-.01em;margin-bottom:12px;max-width:28ch}
+.sec{color:var(--mute);margin:16px 0 8px}
+code{color:var(--ink);background:rgba(230,232,235,.06);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
+
+.list{display:grid;grid-template-columns:max-content 1fr;gap:4px 24px}
+.list .k{color:var(--ink)}
+.list .d{color:var(--soft)}
+.list button.k{all:unset;cursor:pointer;color:var(--teal);text-decoration:underline;text-decoration-color:rgba(79,193,198,.35);text-underline-offset:3px}
+.list button.k:hover{text-decoration-color:var(--teal)}
+.list button.k:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.cmds{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:4px 20px;align-items:center}
+.cmds .c{overflow-wrap:anywhere}
+.cmds .c i,.line i{font-style:normal;color:var(--mute);margin-right:8px;user-select:none}
+.cmds .d{color:var(--soft)}
+.cp{background:none;border:0;padding:8px 0;min-width:56px;color:var(--mute);cursor:pointer;text-align:right;transition:color .15s var(--ease)}
+.cp:hover{color:var(--ink)}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;margin:8px 0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--sunk)}
+.line .c{flex:1 1 auto;font-size:17px}
+pre{margin:8px 0 12px;padding:12px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--sunk);overflow-x:auto;font:inherit;line-height:1.7}
+pre i{font-style:normal;color:var(--mute);margin-right:8px;user-select:none}
+
+.bench{border:1px solid var(--rule);border-radius:8px;background:var(--sunk);padding:16px 20px;margin:8px 0 12px}
+.brow{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) 9.5em;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.brow:first-of-type{border-top:0}
+.brow .lab span{display:block;color:var(--mute);font-size:13px}
+.b{display:grid;grid-template-columns:3.5em minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:13px}
+.b .k{color:var(--mute)}
+.b .v{text-align:right;font-variant-numeric:tabular-nums}
+.trk{height:12px}
+.bar{display:block;height:100%;transform-origin:left;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 8px)}
+.bar.r{color:var(--red)}.bar.t{color:var(--teal)}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .6s var(--ease) both}}
+@keyframes grow{from{transform:scaleX(0)}}
+.gain{text-align:right;font-variant-numeric:tabular-nums}
+.gain small{display:block;color:var(--mute);font-size:12px}
+
+.tbl{display:grid;grid-template-columns:max-content minmax(0,.9fr) minmax(0,1.3fr);gap:0 20px}
+.tbl>div{padding:8px 0;border-top:1px solid var(--rule)}
+.tbl .h{color:var(--mute);border-top:0}
+.tbl .a{color:var(--mute)}
+.tbl .d{color:var(--soft)}
+ol,ul{margin:0;padding-left:24px}
+li{margin-bottom:8px;max-width:76ch}
+li::marker{color:var(--mute)}
+
+.dock{position:sticky;bottom:0;z-index:3;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--rule)}
+.prompt{display:flex;align-items:center;height:52px}
+.prompt label{color:var(--teal);margin-right:12px;white-space:nowrap}
+.prompt input{flex:1;height:100%;background:none;border:0;outline:0;font-size:16px;caret-color:var(--teal)}
+.prompt input::placeholder{color:var(--mute)}
+.prompt:focus-within{box-shadow:inset 0 -1px 0 var(--teal)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:transparent;color:var(--soft);cursor:pointer;transition:color .15s var(--ease),border-color .15s var(--ease),background-color .15s var(--ease)}
+.chips button:hover{color:var(--ink);border-color:rgba(230,232,235,.2);background:rgba(230,232,235,.04)}
+.chips button:active{transform:translateY(1px)}
+
+@media(max-width:700px){
+ body{font-size:14px}
+ .bench{padding:12px 16px}
+ .brow{grid-template-columns:minmax(0,1fr)}
+ .gain{text-align:left}.gain small{display:inline;margin-left:8px}
+ .cmds{grid-template-columns:minmax(0,1fr) auto}.cmds .d{grid-column:1/-1;grid-row:auto;margin:-4px 0 8px}
+ .tbl{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.tbl .a{display:none}.tbl .h:first-child{display:none}
+ .list{grid-template-columns:1fr;gap:0}.list .d{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><b>idc-kernel</b><span>gaming kernel + CLI for Arch Linux</span><a class="gh" href="https://github.com/Vitzso/idc-kernel">github ↗</a></div></header>
+
+<main><div class="wrap" id="out" role="log" aria-live="polite" aria-label="Terminal output">
+<noscript><p>This page is an interactive terminal and needs JavaScript. The same content is in the repository README and <code>docs/benchmarks.md</code>.</p></noscript>
+</div></main>
+
+<div class="dock"><div class="wrap">
+<form class="prompt" id="f" autocomplete="off"><label for="cmd">~ $</label><input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="go" placeholder="type help, or tap a command"></form>
+<nav class="chips" aria-label="Commands" id="chips"></nav>
+</div></div>
+
+<script>
+{
+const out=document.getElementById("out"),input=document.getElementById("cmd"),form=document.getElementById("f");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const copyBtn=c=>`<button class="cp" data-c="${esc(c)}" aria-label="Copy ${esc(c)}">copy</button>`;
+const cmdRows=list=>`<div class="cmds">${list.map(([c,d])=>`<span class="c"><i>$</i>${esc(c)}</span><span class="d">${esc(d)}</span>${copyBtn(c)}`).join("")}</div>`;
+const pre=lines=>`<pre>${lines.map(l=>l.startsWith("#")?`<span class="mute">${esc(l)}</span>`:`<i>$</i>${esc(l)}`).join("\n")}</pre>`;
+
+const IDC={
+ game:[
+  ["idc run <game> [args...]","Start a game in game mode: own session, short CPU slices"],
+  ["sudo idc profile <name>","Apply a profile: competitive, balanced or battery"],
+  ["idc profiles","List the profiles and what each one changes"],
+  ["idc status","Show the current gaming-related settings"]],
+ proton:[
+  ["idc proton doctor","System checks for Proton gaming, with fixes"],
+  ["idc proton games","Games seen, learned settings, experiment progress"],
+  ["idc proton report [APPID]","Last session: build, env, ntsync, threads, stutter causes, experiments"],
+  ["idc proton set APPID VAR=VAL","Add a per-game environment variable"],
+  ["idc proton unset APPID VAR","Remove one"],
+  ["idc proton reset APPID","Forget what was learned for a game"]],
+ agent:[
+  ["idc agent run <preset> [DIR...]","Run a known agent; each DIR is allowed"],
+  ["idc agent run [options] -- <command>","Run any program, limited to the folders you allow"],
+  ["idc agent list","Sessions with pending changes"],
+  ["idc agent diff [SESSION] [--full]","What the agent changed"],
+  ["idc agent accept [SESSION [PATH...]]","Keep the changes, all or some paths"],
+  ["idc agent discard [SESSION]","Throw the changes away"],
+  ["idc agent undo [SESSION]","Live mode: roll folders back to the start"],
+  ["idc agent forget [SESSION]","Live mode: keep changes, delete the snapshot"],
+  ["idc agent presets","What each preset allows"],
+  ["idc agent check","Which protections this kernel supports"]]
+};
+
+const runs=[
+ {b:"Load inside the game",s:"hog threads in the game's own process",stock:413,idc:93},
+ {b:"Background load",s:"a busy program in another session",stock:422,idc:97},
+ {b:"Game asks for 100 µs slices",s:"what idc run does",stock:96,idc:109}];
+const changes=[
+ ["Latency","BORE scheduler","Game and input threads get the CPU first: 4.4x lower worst-case lag than stock with load inside the game"],
+ ["Latency","Autogroup","Background downloads or compiles get their own CPU share: 3.3x lower worst-case lag with background load"],
+ ["Latency","Lazy preemption","Upstream default, benchmarked best; switch at boot with preempt=full"],
+ ["Latency","1000 Hz timer","The scheduler reacts every 1 ms instead of 4 ms"],
+ ["Gaming","NTSYNC","Faster Windows games under Proton and Wine"],
+ ["Gaming","sched_ext","Plug in gaming CPU schedulers, many written in Rust"],
+ ["Input","uinput, xpad, PlayStation, Nintendo, Steam drivers","Controllers work out of the box, with rumble"],
+ ["Memory","MGLRU, THP on request, zram","Fewer stutters when RAM is tight"],
+ ["Network","BBR + fq","Steadier ping online"]];
+
+const C={
+ help:{d:"list commands",f:()=>`<div class="list">${Object.entries(C).filter(([,v])=>v.d).map(([k,v])=>`<button class="k" data-run="${k}">${k}</button><span class="d">${esc(v.d)}</span>`).join("")}</div>
+  <p class="mute" style="margin-top:12px">Tab completes, ↑ ↓ walk history. Typing a real idc command shows what it does.</p>`},
+ about:{d:"what this is",f:()=>`<h1>Lower input lag for games on Arch Linux</h1>
+  <p class="soft">IDC Kernel is upstream Linux 7.3.7 with the BORE scheduler, tuned for players, plus <code>idc</code>, a small Rust command-line app that starts and tunes your games. The goal is low input lag, smooth frame times and zero setup.</p>
+  <p class="mute">A kernel and an app for Arch, not a full distribution. Docs in the repository: README, docs/design.md, docs/benchmarks.md</p>`},
+ bench:{d:"measured wake-up lag, stock vs IDC",f:()=>{
+  const W=v=>(v/450*100).toFixed(1)+"%";
+  return `<h2>Game threads wake up about 4x sooner under load</h2>
+  <p class="mute">Worst-1% wake-up lateness (p99) in µs. Lower is better.</p>
+  <div class="bench">${runs.map(r=>{const win=r.idc<r.stock;return `<div class="brow">
+   <div class="lab">${r.b}<span>${r.s}</span></div>
+   <div role="img" aria-label="${r.b}: stock ${r.stock} µs, IDC ${r.idc} µs">
+    <div class="b"><span class="k">stock</span><span class="trk"><span class="bar r" style="width:${W(r.stock)}"></span></span><span class="v">${r.stock}</span></div>
+    <div class="b"><span class="k">idc</span><span class="trk"><span class="bar t" style="width:${W(r.idc)}"></span></span><span class="v">${r.idc}</span></div>
+   </div>
+   <div class="gain ${win?"t":""}">${win?(r.stock/r.idc).toFixed(1)+"x":"+"+(r.idc-r.stock)+" µs"}<small>${win?"lower":"higher"} than stock</small></div></div>`}).join("")}</div>
+  <p class="mute">KVM virtual machine, 2 vCPUs, median of 5 runs. Shows each setting's relative effect; bare metal will differ. Source: docs/benchmarks.md</p>`}},
+ changes:{d:"what the kernel changes",f:()=>`<p class="soft">Every setting lives in a small file in <code>config/fragments/</code></p>
+  <div class="tbl"><div class="h">area</div><div class="h">setting</div><div class="h">why it helps games</div>${changes.map((c,i)=>`<div class="a">${i&&changes[i-1][0]===c[0]?"":c[0].toLowerCase()}</div><div>${esc(c[1])}</div><div class="d">${esc(c[2])}</div>`).join("")}</div>`},
+ idc:{d:"the idc app: game mode and profiles",f:()=>`<p class="soft">Not part of the kernel package. Install it with <code>cargo install --path tools/idc-tune</code>; it lands in <code>~/.cargo/bin</code>. No root needed except for profiles.</p>
+  <p class="sec">steam launch options</p>
+  <div class="line"><span class="c"><i>$</i>idc run %command%</span>${copyBtn("idc run %command%")}</div>
+  <p class="mute">Right-click a game, Properties, Launch Options. Game mode starts the game in its own session and asks for 100 µs CPU slices.</p>
+  <p class="sec">commands</p>${cmdRows(IDC.game)}
+  <p class="mute" style="margin-top:12px">More: <button class="cp" style="min-width:0;padding:0;color:var(--teal)" data-run="proton">proton</button> · <button class="cp" style="min-width:0;padding:0;color:var(--teal)" data-run="agent">agent</button></p>`},
+ proton:{d:"Proton brain: per-thread steering, live tuning",f:()=>`<p class="soft">When <code>idc run</code> sees a Proton launch, it stays beside the game. It sorts the game's threads by job (render, present, audio, shader compile, Wine helpers) and gives each job its own CPU slice and, when the system allows it, its own CPU share, so shader compiling cannot crowd out the render thread.</p>
+  <p class="soft">It also tunes live: MangoHud writes a frame-time log, and idc tests one change at a time. A change is kept only when the frame times show it helps, and what it learns is saved per game. Experimental.</p>
+  <p class="sec">switches</p>
+  <div class="list"><span class="k">IDC_PROTON=off</span><span class="d">No Proton handling: plain game mode</span><span class="k">IDC_PROTON_TUNE=off</span><span class="d">Steer threads, but run no experiments</span></div>
+  <p class="sec">commands</p>${cmdRows(IDC.proton)}
+  <p class="mute" style="margin-top:12px">APPID is the Steam app ID. Per-game files: ~/.local/share/idc/proton/&lt;appid&gt;/</p>`},
+ agent:{d:"run AI coding agents in a kernel sandbox",f:()=>`<p class="soft"><code>idc agent</code> runs an AI coding agent (Claude Code, Codex CLI, ollama, or any terminal program) so it can only change the folders you give it. You review what it changed before you keep it, or undo it in live mode.</p>
+  <p class="soft">The kernel enforces the limits: Landlock file rules, a system-call filter and private namespaces. No root, no background service.</p>
+  ${pre(["cd ~/Projects/x","idc agent run claude-code ~/Projects/x","idc agent diff","idc agent accept","# or: idc agent discard"])}
+  <p class="sec">commands</p>${cmdRows(IDC.agent)}
+  <p class="mute" style="margin-top:12px">SESSION defaults to the most recent one</p>`},
+ install:{d:"build and install on Arch",f:()=>`<ol>
+  <li class="soft">Install the build tools listed in the README, including Rust with <code>rust-src</code>.</li>
+  <li class="soft">Import the two kernel.org signing keys, once:${pre(["gpg --locate-keys torvalds@kernel.org gregkh@kernel.org"])}</li>
+  <li class="soft">NVIDIA: install the <code>-dkms</code> driver (for example <code>nvidia-open-dkms</code>) and <code>linux-idc-headers</code> with the kernel.</li>
+  <li class="soft">Build and install from the repository root, not as root:${pre(["make package","sudo pacman -U packaging/linux-idc/linux-idc-*.pkg.tar.zst"])}</li>
+  <li class="soft">Add a boot entry (GRUB: <code>sudo grub-mkconfig -o /boot/grub/grub.cfg</code>; systemd-boot: copy your entry and point it at <code>/vmlinuz-linux-idc</code>), reboot, and check that <code>uname -r</code> ends in <code>-idc</code>.</li></ol>
+  <p class="sec">fallback</p>
+  <p class="soft"><code>linux-idc</code> installs next to the stock <code>linux</code> package. Keep it: if the IDC kernel does not boot, pick the stock entry in the boot menu. To remove IDC:</p>
+  ${pre(["sudo pacman -Rns linux-idc linux-idc-headers"])}
+  <p class="sec">check it</p>${pre(["idc status","idc proton doctor"])}`},
+ limits:{d:"what it does not do yet",f:()=>`<ul>
+  <li class="soft">It is a kernel and an app for Arch Linux, not a full distribution.</li>
+  <li class="soft">The benchmarks come from a virtual machine. Your numbers on real hardware will differ.</li>
+  <li class="soft">BORE's trade-off: with background load, the single worst wake-up rose to about 2 ms (from about 0.9 ms), and with 100 µs game slices p99 is about 12 µs higher.</li>
+  <li class="soft">The Proton brain has not been tested on real Steam games yet, only with a fake Proton game in the VM check.</li>
+  <li class="soft">Per-job CPU shares need cgroup v2 with the cpu controller delegated through a systemd user session. Without it, games are steered with slices only.</li>
+  <li class="soft"><code>idc agent</code> with the default network setting can send anything it is allowed to read anywhere on the network, and reach services on this machine.</li></ul>`},
+ all:{d:"print everything",f:null},
+ clear:{d:"clear the screen",f:null}
+};
+const ALL=["about","bench","changes","idc","proton","agent","install","limits"];
+
+function lookup(raw){
+ const t=raw.replace(/^sudo\s+/,"").trim().split(/\s+/);
+ let best=null,bestLen=0;
+ for(const [c,d] of [...IDC.game,...IDC.proton,...IDC.agent]){
+  const lit=c.replace(/^sudo\s+/,"").split(" ").filter((w,i,a)=>a.slice(0,i+1).every(x=>/^[a-z-]+$/.test(x)&&!x.startsWith("--")));
+  if(lit.length>bestLen&&lit.every((w,i)=>t[i]===w)){best=[c,d];bestLen=lit.length}
+ }
+ return best;
+}
+
+function block(cmd,html){
+ const b=document.createElement("section");b.className="blk";
+ b.innerHTML=(cmd!==null?`<div class="echo"><span class="ps">~ $</span>${esc(cmd)}</div>`:"")+html;
+ out.appendChild(b);return b;
+}
+const hist=[];let hi=0;
+function run(raw,{scroll=true}={}){
+ raw=raw.trim();if(!raw)return;
+ hist.push(raw);hi=hist.length;
+ const name=raw.toLowerCase().split(/\s+/)[0];
+ if(name==="clear"){out.innerHTML="";return}
+ let first;
+ if(name==="all"){first=block(raw,"");ALL.forEach(k=>block(null,`<p class="sec">── ${k}</p>`+C[k].f()))}
+ else if(C[name]&&C[name].f&&raw.split(/\s+/).length===1)first=block(raw,C[name].f());
+ else if(name==="man"&&C[raw.split(/\s+/)[1]])first=block(raw,C[raw.split(/\s+/)[1]].f());
+ else if(name==="idc"||name==="sudo"){
+  const m=lookup(raw);
+  first=m?block(raw,`${cmdRows([m])}<p class="mute" style="margin-top:8px">That runs on your Arch machine, not in this page. Type <button class="cp" style="min-width:0;padding:0;color:var(--teal)" data-run="install">install</button> to get it.</p>`)
+   :block(raw,C.idc.f());
+ }
+ else first=block(raw,`<p><span class="r">command not found:</span> ${esc(name)}</p><p class="mute">Try <button class="cp" style="min-width:0;padding:0;color:var(--teal)" data-run="help">help</button></p>`);
+ if(scroll)first.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"});
+}
+
+const chips=document.getElementById("chips");
+chips.innerHTML=["help","bench","changes","idc","proton","agent","install","limits","all","clear"].map(k=>`<button type="button" data-run="${k}">${k}</button>`).join("");
+
+form.addEventListener("submit",e=>{e.preventDefault();run(input.value);input.value=""});
+input.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"&&hi>0){e.preventDefault();input.value=hist[--hi]}
+ else if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(hist.length,hi+1);input.value=hist[hi]||""}
+ else if(e.key==="Tab"&&input.value){
+  const m=Object.keys(C).filter(k=>k.startsWith(input.value.toLowerCase()));
+  if(m.length){e.preventDefault();input.value=m.length===1?m[0]:m.reduce((a,b)=>{let i=0;while(a[i]&&a[i]===b[i])i++;return a.slice(0,i)})}
+ }
+});
+document.addEventListener("click",async e=>{
+ const r=e.target.closest("[data-run]");
+ if(r){run(r.dataset.run);return}
+ const b=e.target.closest(".cp[data-c]");if(!b)return;
+ try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="copied"}catch{b.textContent="select it"}
+ setTimeout(()=>{b.textContent="copy"},1500);
+});
+document.addEventListener("keydown",e=>{
+ if(e.key==="/"&&document.activeElement!==input){e.preventDefault();input.focus()}
+});
+
+// boot: print about, then type `bench` into the prompt and run it
+block(null,C.about.f());
+if(reduce){run("bench",{scroll:false})}
+else{
+ let i=0;const w="bench";
+ const tick=()=>{input.value=w.slice(0,++i);if(i<w.length)setTimeout(tick,90);else setTimeout(()=>{input.value="";run(w,{scroll:false})},250)};
+ setTimeout(tick,500);
+}
+if(matchMedia("(pointer:fine)").matches)input.focus({preventScroll:true});
+}
+</script>
+</body>
+</html>
