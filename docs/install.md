@@ -1,7 +1,8 @@
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <b>Install</b> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
+
 # Install, fallback, rollback
 
-[← Project IDC](../README.md)
-
+> [!IMPORTANT]
 > **Source code is not public yet.** These steps run from the source repository, which is still private. They are here so you can see what installing looks like.
 
 ![The install section of the page](../assets/screenshot-install.png)
@@ -67,4 +68,9 @@ idc status
 idc proton doctor
 ```
 
+> [!NOTE]
 > The package has been built and boot-tested in QEMU. Booting on a real PC is not confirmed yet.
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

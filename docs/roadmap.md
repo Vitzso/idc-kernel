@@ -1,6 +1,6 @@
-# Roadmap
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <b>Roadmap</b></p>
 
-[← Project IDC](../README.md)
+# Roadmap
 
 ✅ done · 🟨 partly done · ⬜ not started
 
@@ -57,3 +57,7 @@
 - ⬜ Publish the source code under GPL-2.0 for the kernel parts
 - ⬜ CI: build and `make test` on every push
 - ⬜ Real commit history and a CHANGELOG
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

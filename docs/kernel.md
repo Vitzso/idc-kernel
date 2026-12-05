@@ -1,6 +1,6 @@
-# The IDC kernel
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <b>Kernel</b> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
 
-[← Project IDC](../README.md)
+# The IDC kernel
 
 The IDC kernel is **upstream Linux stable 7.3.7** plus the **BORE scheduler** patch and a handful of small, benchmarked settings. The installable package starts from Arch's own `linux` config, so real-hardware drivers are all there, and layers the IDC settings on top.
 
@@ -39,3 +39,7 @@ BORE ([firelzrd/bore-scheduler](https://github.com/firelzrd/bore-scheduler), als
 ## Checked where it runs
 
 `make test` builds the kernel, boots it in QEMU with a small Rust program (`idc-init`) as PID 1, and checks every setting inside the running kernel. The test passes only when the VM reports `IDC-BOOT-OK`, which includes checking that `idc run` hands its short slice to the game and that `idc profile` applies.
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

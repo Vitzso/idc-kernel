@@ -1,6 +1,6 @@
-# AI helpers: `idc agent`
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <b>Agent sandbox</b> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
 
-[← Project IDC](../README.md)
+# AI helpers: `idc agent`
 
 `idc agent` runs an AI agent (Claude Code, Codex CLI, ollama, or any terminal program) so that it can only change the folders you give it, and you can review what it changed before you keep it, or undo it in live mode. The limits are enforced by the kernel: Landlock file rules, a system-call filter and private namespaces. No root, no background service. It works best on the IDC kernel, which has every protection it needs switched on; on another kernel, `idc agent check` says what is missing.
 
@@ -72,3 +72,7 @@ It reduces what an agent can reach. It does not make escape impossible, and it d
 - **File reads are not logged**, only changes.
 - **32-bit programs** are stopped by the system-call filter, and programs that open a terminal of their own (tmux, `script`) do not work inside.
 - **Codex** inside idc has not been tested with a real `codex` yet.
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

@@ -1,6 +1,6 @@
-# The `idc` app
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <b>idc app</b> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
 
-[← Project IDC](../README.md)
+# The `idc` app
 
 `idc` is a small Rust command-line app for players. It is not part of the kernel package, and it also works on other kernels (`linux`, `linux-zen`, CachyOS). It installs with `cargo install --path tools/idc-tune` and lands in `~/.cargo/bin`. No root needed except for profiles.
 
@@ -56,3 +56,7 @@ idc status   # current gaming-related settings
 ## Planned
 
 `idc doctor` (drivers, Vulkan, swap, conflicts, with plain-English fixes), `idc sched` (switch sched_ext schedulers) and `idc steam enable` (add the launch option to every Steam game). See the [roadmap](roadmap.md).
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

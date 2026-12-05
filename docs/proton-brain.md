@@ -1,8 +1,9 @@
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <b>Proton brain</b> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <a href="benchmarks.md">Benchmarks</a> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
+
 # The Proton brain
 
-[← Project IDC](../README.md)
-
-**Experimental.** When `idc run` sees a Proton launch, it does more than game mode.
+> [!NOTE]
+> **Experimental.** When `idc run` sees a Proton launch, it does more than game mode.
 
 ![Proton brain loop](../assets/proton-brain.svg)
 
@@ -60,3 +61,7 @@ idc proton reset APPID        # forget what was learned for a game
 - Results are only as good as the frame-time noise. A game with uneven frame times needs more play before a change shows as better, and some changes end as "no difference".
 - Per-job CPU shares need cgroup v2 with the `cpu` controller delegated to your user through a systemd user session. Without it, games still run and are steered with slices only; `idc proton doctor` warns.
 - If no frames arrive from MangoHud, nothing is learned that session; the game still runs and is steered.
+
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>

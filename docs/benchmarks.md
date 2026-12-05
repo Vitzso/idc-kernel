@@ -1,6 +1,6 @@
-# Benchmarks
+<p><a href="../README.md"><b>Project IDC</b></a> &nbsp;/&nbsp; <a href="kernel.md">Kernel</a> &nbsp;·&nbsp; <a href="idc-app.md">idc app</a> &nbsp;·&nbsp; <a href="proton-brain.md">Proton brain</a> &nbsp;·&nbsp; <a href="agent.md">Agent sandbox</a> &nbsp;·&nbsp; <b>Benchmarks</b> &nbsp;·&nbsp; <a href="install.md">Install</a> &nbsp;·&nbsp; <a href="roadmap.md">Roadmap</a></p>
 
-[← Project IDC](../README.md)
+# Benchmarks
 
 ## What is measured
 
@@ -55,6 +55,9 @@ What changed because of it:
 2. **Autogroup stays on.** Background load in another session costs the game 3.3x less worst-case lateness (417 → 128 µs).
 3. **Short slices belong in user space.** A 100 µs slice request cuts p99 to about 95 µs even on stock (any kernel since 6.12), so `idc run` applies it to game threads.
 
-## Caveat
+> [!NOTE]
+> These numbers come from a VM. They show the relative effect of each setting; absolute values on bare metal will differ. Bare-metal frame-time tests in real games, against the kernels players actually use, are on the [roadmap](roadmap.md).
 
-These numbers come from a VM. They show the relative effect of each setting; absolute values on bare metal will differ. Bare-metal frame-time tests in real games, against the kernels players actually use, are on the [roadmap](roadmap.md).
+---
+
+<p align="center"><sub><a href="../README.md">Project IDC</a> · <a href="https://vitzso.github.io/idc-kernel/">live page</a></sub></p>
