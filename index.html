@@ -24,7 +24,8 @@ button,input{font:inherit;color:inherit}
 
 .top{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;gap:16px;align-items:center;height:48px}
-.top b{font-weight:500;white-space:nowrap}
+.top b{font-weight:500;white-space:nowrap;flex:none}
+.ci{display:contents}
 .top span{color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .top .gh{margin-left:auto;flex:none;color:var(--soft);text-decoration:none;padding:8px 0;transition:color .15s var(--ease)}
 .top .gh:hover{color:var(--teal)}
@@ -101,7 +102,9 @@ li::marker{color:var(--mute)}
  .bench{padding:12px 16px}
  .brow{grid-template-columns:minmax(0,1fr)}
  .gain{text-align:left}.gain small{display:inline;margin-left:8px}
- .cmds{grid-template-columns:minmax(0,1fr) auto}.cmds .d{grid-column:1/-1;grid-row:auto;margin:-4px 0 8px}
+ .cmds{display:block}
+ .ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:4px 0 8px;border-bottom:1px solid var(--rule)}
+ .ci .d{grid-column:1/-1;grid-row:2}
  .tbl{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.tbl .a{display:none}.tbl .h:first-child{display:none}
  .list{grid-template-columns:1fr;gap:0}.list .d{margin-bottom:8px}
 }
@@ -125,7 +128,7 @@ const out=document.getElementById("out"),input=document.getElementById("cmd"),fo
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const copyBtn=c=>`<button class="cp" data-c="${esc(c)}" aria-label="Copy ${esc(c)}">copy</button>`;
-const cmdRows=list=>`<div class="cmds">${list.map(([c,d])=>`<span class="c"><i>$</i>${esc(c)}</span><span class="d">${esc(d)}</span>${copyBtn(c)}`).join("")}</div>`;
+const cmdRows=list=>`<div class="cmds">${list.map(([c,d])=>`<div class="ci"><span class="c"><i>$</i>${esc(c)}</span><span class="d">${esc(d)}</span>${copyBtn(c)}</div>`).join("")}</div>`;
 const pre=lines=>`<pre>${lines.map(l=>l.startsWith("#")?`<span class="mute">${esc(l)}</span>`:`<i>$</i>${esc(l)}`).join("\n")}</pre>`;
 
 const IDC={
@@ -174,7 +177,7 @@ const C={
   <p class="mute" style="margin-top:12px">Tab completes, ↑ ↓ walk history. Typing a real idc command shows what it does.</p>`},
  about:{d:"what this is",f:()=>`<h1>Lower input lag for games on Arch Linux</h1>
   <p class="soft">IDC Kernel is upstream Linux 7.3.7 with the BORE scheduler, tuned for players, plus <code>idc</code>, a small Rust command-line app that starts and tunes your games. The goal is low input lag, smooth frame times and zero setup.</p>
-  <p class="mute">A kernel and an app for Arch, not a full distribution. Docs in the repository: README, docs/design.md, docs/benchmarks.md</p>`},
+  <p class="mute">A kernel and an app for Arch, not a full distribution. Docs, diagrams and results: <a href="https://github.com/Vitzso/idc-kernel" style="color:var(--soft)">github.com/Vitzso/idc-kernel</a></p>`},
  bench:{d:"measured wake-up lag, stock vs IDC",f:()=>{
   const W=v=>(v/450*100).toFixed(1)+"%";
   return `<h2>Game threads wake up about 4x sooner under load</h2>
@@ -285,12 +288,15 @@ document.addEventListener("keydown",e=>{
  if(e.key==="/"&&document.activeElement!==input){e.preventDefault();input.focus()}
 });
 
-// boot: print about, then type `bench` into the prompt and run it
+// boot: print about, then type the command from the URL (#install, #proton, ...) or `bench`, and run it
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();return C[h]&&C[h].f?h:null};
+addEventListener("hashchange",()=>{const h=fromHash();if(h)run(h)});
 block(null,C.about.f());
-if(reduce){run("bench",{scroll:false})}
+const w=fromHash()||"bench";
+if(reduce){run(w,{scroll:w!=="bench"})}
 else{
- let i=0;const w="bench";
- const tick=()=>{input.value=w.slice(0,++i);if(i<w.length)setTimeout(tick,90);else setTimeout(()=>{input.value="";run(w,{scroll:false})},250)};
+ let i=0;
+ const tick=()=>{input.value=w.slice(0,++i);if(i<w.length)setTimeout(tick,90);else setTimeout(()=>{input.value="";run(w,{scroll:w!=="bench"})},250)};
  setTimeout(tick,500);
 }
 if(matchMedia("(pointer:fine)").matches)input.focus({preventScroll:true});
